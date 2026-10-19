@@ -63,6 +63,7 @@ struct KlineEvent {
     Price     low{};
     Price     close{};
     Qty       volume{};
+    Qty       taker_buy_volume{};  ///< Part of volume where the buyer was the taker.
 };
 
 struct MarkPriceKlineEvent {

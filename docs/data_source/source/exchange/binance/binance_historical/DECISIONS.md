@@ -7,7 +7,7 @@
 5. The listing host and the data host are different endpoints. The data host does not answer list queries.
 6. A cadence the dataset does not publish falls back to monthly rather than building a path that will 404.
 7. Timestamp unit and the presence of a header row vary by file date inside one dataset, so both are sniffed per row rather than configured.
-8. Coin-M klines count contracts in column 5, so volume is read from column 7 there. Volume then means base asset units on every market.
+8. Coin-M klines count contracts in columns 5 and 9, so volume and taker buy volume are read from columns 7 and 10 there. Both then mean base asset units on every market.
 9. Each stream owns its own prefetch window and slot ring. Streams times depth is the concurrency a run asks for, and it only pays while that is under the pool's worker count.
 10. A failed fetch still travels to its stream, carrying its status, so the stream advances instead of waiting on a file that will never land.
 11. A failed file still counts its expected rows, so the shortfall shows against rows parsed rather than disappearing.

@@ -50,6 +50,7 @@ TEST(BinanceKlineParser, ParsesUsdMRow) {
     EXPECT_DOUBLE_EQ(kline.low, 105351.80);
     EXPECT_DOUBLE_EQ(kline.close, 105379.10);
     EXPECT_DOUBLE_EQ(kline.volume, 3928.600);
+    EXPECT_DOUBLE_EQ(kline.taker_buy_volume, 1862.868);
 }
 
 TEST(BinanceKlineParser, ParsesSpotMillisRow) {
@@ -60,6 +61,7 @@ TEST(BinanceKlineParser, ParsesSpotMillisRow) {
     EXPECT_EQ(ts, 1685667599999LL * 1'000'000);
     EXPECT_DOUBLE_EQ(kline.open, 26817.93);
     EXPECT_DOUBLE_EQ(kline.volume, 3258.76190000);
+    EXPECT_DOUBLE_EQ(kline.taker_buy_volume, 1560.36714000);
 }
 
 // Same instant in both units has to land on the same nanosecond.
@@ -85,8 +87,8 @@ TEST(BinanceKlineParser, MicrosecondRowKeepsFieldsIntact) {
     EXPECT_DOUBLE_EQ(kline.close, 105427.48);
 }
 
-// Coin-M is inverse. Column 5 counts contracts, column 7 is the base asset, so
-// volume has to come from 7 or it means something different per market.
+// Coin-M is inverse. Columns 5 and 9 count contracts, 7 and 10 are the base
+// asset, so volumes have to come from 7 and 10 or they mean something different per market.
 TEST(BinanceKlineParser, CoinMVolumeIsBaseAssetNotContracts) {
     // Captured from futures/cm/daily/klines/BTCUSD_PERP/1h/2025-06-02.
     constexpr std::string_view row =
@@ -102,12 +104,14 @@ TEST(BinanceKlineParser, CoinMVolumeIsBaseAssetNotContracts) {
     ASSERT_TRUE(parse_klines_row(coin_m, row, ts, kline));
 
     EXPECT_DOUBLE_EQ(kline.volume, 417.17958228);
+    EXPECT_DOUBLE_EQ(kline.taker_buy_volume, 134.46284012);
     EXPECT_DOUBLE_EQ(kline.close, 105430.0);
 
     // The same row read as USD-M would hand back the contract count.
     KlineEvent as_usd_m{};
     ASSERT_TRUE(parse_klines_row(kUsdM, row, ts, as_usd_m));
     EXPECT_DOUBLE_EQ(as_usd_m.volume, 440394.0);
+    EXPECT_DOUBLE_EQ(as_usd_m.taker_buy_volume, 141942.0);
 }
 
 TEST(BinanceKlineParser, DetectsHeaderRow) {

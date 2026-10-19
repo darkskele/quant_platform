@@ -15,12 +15,13 @@ inline bool parse_klines_row(const Endpoint& entry, std::string_view row, Timest
     if (!read_kline_row(entry, row, fields)) return false;
 
     ts  = fields.close_time;
-    out = KlineEvent{.open_time = fields.open_time,
-                     .open      = fields.open,
-                     .high      = fields.high,
-                     .low       = fields.low,
-                     .close     = fields.close,
-                     .volume    = fields.volume};
+    out = KlineEvent{.open_time        = fields.open_time,
+                     .open             = fields.open,
+                     .high             = fields.high,
+                     .low              = fields.low,
+                     .close            = fields.close,
+                     .volume           = fields.volume,
+                     .taker_buy_volume = fields.taker_buy_volume};
     return true;
 }
 

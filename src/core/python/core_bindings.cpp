@@ -46,7 +46,8 @@ void bind_core(py::module_& m) {
         .def_readonly("high", &KlineEvent::high)
         .def_readonly("low", &KlineEvent::low)
         .def_readonly("close", &KlineEvent::close)
-        .def_readonly("volume", &KlineEvent::volume);
+        .def_readonly("volume", &KlineEvent::volume)
+        .def_readonly("taker_buy_volume", &KlineEvent::taker_buy_volume);
 
     py::class_<MarkPriceKlineEvent>(m, "MarkPriceKlineEvent")
         .def_readonly("open_time", &MarkPriceKlineEvent::open_time)

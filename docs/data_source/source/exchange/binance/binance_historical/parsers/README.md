@@ -17,7 +17,7 @@ Parser::parse()      (parser.hpp: the concept)
 ## Components
 
 - `csv_field.hpp`. Single-pass field readers. Fixed-point decimals, integers, and stamps normalised to nanoseconds.
-- `kline_row.hpp`. The seven columns the three kline datasets share, read once.
+- `kline_row.hpp`. The ten columns the three kline datasets share, read once.
 
 ## Variations
 

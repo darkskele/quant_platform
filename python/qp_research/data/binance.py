@@ -36,7 +36,7 @@ class Dataset:
     cadence: str    # 'both', 'monthly' or 'daily', as the archive publishes it
 
 
-KLINE = ('open_time', 'open', 'high', 'low', 'close', 'volume')
+KLINE = ('open_time', 'open', 'high', 'low', 'close', 'volume', 'taker_buy_volume')
 PRICE = ('open_time', 'open', 'high', 'low', 'close')
 DATASETS = {
     'klines': Dataset('Klines', 'Kline', KLINE, 'both'),
