@@ -12,12 +12,14 @@ bars across the universe. The named loaders collect it into pandas.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 
 import pandas as pd
 import polars as pl
 
 from .. import cache as cache_, engine
+from .universe import FOLDERS
 
 log = logging.getLogger(__name__)
 
@@ -25,6 +27,7 @@ DAILY_LAG = pd.Timedelta(days=1)     # a day's file is assumed published once th
 MONTHLY_LAG = pd.Timedelta(days=7)   # likewise a month's file
 MARKETS = {'usdm': 'UsdM', 'spot': 'Spot', 'coinm': 'CoinM'}
 SLOW = {'1d', '3d', '1w', '1M'}      # kline intervals partitioned by year rather than month
+DAY_KEY = re.compile(r'(\d{4}-\d{2}-\d{2})\.zip$')
 
 
 @dataclass(frozen=True)
@@ -194,6 +197,15 @@ def open_interest(symbols, start, end, market='usdm', **kw) -> pd.DataFrame:
     """Open interest in quote terms per 5-minute sample, symbols on columns, the last print per sample."""
     m = metrics(symbols, start, end, market, **kw)
     return m.pivot_table(index='t', columns='symbol', values='open_interest_value', aggfunc='last').sort_index()
+
+
+def days(dataset: str, symbol: str, interval=None, market='usdm') -> pd.DatetimeIndex:
+    """Days the archive has a daily file of dataset for symbol, read from its listing with nothing fetched."""
+    kind = DATASETS[dataset].endpoint
+    prefix = f'data/{FOLDERS[market]}/daily/{kind[0].lower() + kind[1:]}/{symbol}/' + (f'{interval}/' if interval else '')
+    # A few stray keys carry no date, such as MATICUSDT-metrics-1993.zip.
+    stamps = {m.group(1) for k in engine.module().list_keys(prefix) if (m := DAY_KEY.search(k))}
+    return pd.DatetimeIndex(sorted(pd.Timestamp(d, tz='UTC') for d in stamps))
 
 
 def daily_bars(symbols, start, end, market='usdm', **kw) -> pd.DataFrame:

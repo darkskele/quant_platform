@@ -87,6 +87,15 @@ def test_listing_through_the_engine(tmp_path, monkeypatch):
     assert (tmp_path / 'listings' / 'usdm.txt').exists()
 
 
+@pytest.mark.network
+@network
+def test_days_lists_daily_files_without_fetching():
+    got = binance.days('metrics', 'BTCUSDT')
+    assert got[0] <= pd.Timestamp('2021-12-31', tz='UTC')
+    assert pd.Timestamp('2024-03-10', tz='UTC') in got
+    assert got.is_monotonic_increasing and got.is_unique
+
+
 def test_open_interest_is_the_last_print_per_sample_by_symbol(monkeypatch):
     rows = pd.DataFrame({'symbol': ['B', 'A', 'A', 'A'], 't': [ts('2024-01-01 00:05')] * 3 + [ts('2024-01-01 00:00')],
                          'open_interest_value': [7.0, 1.0, 2.0, 5.0]})
