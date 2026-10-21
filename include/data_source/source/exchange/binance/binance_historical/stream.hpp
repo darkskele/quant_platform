@@ -1,7 +1,9 @@
 #pragma once
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -67,7 +69,20 @@ class BinanceHistoricalStream {
     std::string prefix() const { return binance::prefix(endpoint_, symbol_, interval_, cadence_); }
 
     /// Discovers the files for this stream and keeps those inside the span.
-    void plan(Timestamp from, Timestamp to) { plan(list_keys(prefix()), from, to); }
+    void plan(Timestamp from, Timestamp to) {
+        const auto [after, through] = listing_span(from, to);
+        plan(list_keys(prefix(), after, through), from, to);
+    }
+
+    /// Keys a listing of the span starts after and stops past. File names sort
+    /// by date, so the first is the name of the file holding from less its
+    /// extension, and the second the name of the file holding to.
+    std::pair<std::string, std::string> listing_span(Timestamp from, Timestamp to) const {
+        auto after = prefix() + file_name(endpoint_, symbol_, interval_, stamp_at(from));
+        after.resize(after.size() - 4);
+        return {std::move(after),
+                prefix() + file_name(endpoint_, symbol_, interval_, stamp_at(to))};
+    }
 
     /// Same, against a key list already in hand.
     void plan(std::vector<std::string> keys, Timestamp from, Timestamp to) {
@@ -256,6 +271,17 @@ class BinanceHistoricalStream {
             if (digits_at(tail, 0, 4) && tail[4] == '-' && digits_at(tail, 5, 2)) return tail;
         }
         return {};
+    }
+
+    /// YYYY-MM-DD, or YYYY-MM on the monthly cadence, of the file holding t.
+    std::string stamp_at(Timestamp t) const {
+        const std::chrono::year_month_day day{std::chrono::floor<std::chrono::days>(
+            std::chrono::sys_time<std::chrono::nanoseconds>{std::chrono::nanoseconds{t}})};
+        auto                              out =
+            std::format("{:04}-{:02}-{:02}", static_cast<int>(day.year()),
+                        static_cast<unsigned>(day.month()), static_cast<unsigned>(day.day()));
+        if (cadence_ != Cadence::Daily) out.resize(7);
+        return out;
     }
 
     static Timestamp stamp_start_nanos(std::string_view stamp) noexcept {

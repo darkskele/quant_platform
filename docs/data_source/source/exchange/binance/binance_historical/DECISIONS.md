@@ -22,3 +22,5 @@
 20. A rejected group counts every row in it, and rows parsed counts rows rather than events, so the two still add up to what the file held.
 21. A parser that exposes a sequence has its ids checked for continuity, and each break is counted as a sequence gap.
 22. The source is exposed to python as an iterable of market events, separate from any backtest, so research and tests can pull the data without an engine. It keeps the subscription it resolved against alive beside it, and a pull waits out fetches with the GIL released, since no data yet is not the end.
+23. A stream lists only its span. File names sort by date, so the listing starts just before the first file's name and stops at the first page past the last file's. A full listing of a daily folder is several pages, a short span is one.
+24. Planning lists every stream at once, up to sixteen at a time, since each listing waits on the bucket and streams share nothing while planning. A failed listing is rethrown once the rest have finished.

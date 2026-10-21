@@ -178,6 +178,11 @@ void bind_binance_historical(py::module_& m) {
         py::arg("prefix"), py::call_guard<py::gil_scoped_release>(),
         "Every immediate child name under an archive key prefix, paged to exhaustion.");
 
+    m.def(
+        "list_keys", [](const std::string& prefix) { return binance::list_keys(prefix); },
+        py::arg("prefix"), py::call_guard<py::gil_scoped_release>(),
+        "Every file key under an archive key prefix, checksums left out, paged to exhaustion.");
+
     using Source = PythonBinanceHistoricalSource;
     py::class_<Source>(m, "BinanceHistoricalSource")
         .def(py::init([](Subscription subscription, Config config) {

@@ -6,7 +6,11 @@
 namespace qp::data_source::source::exchange::binance {
 
 /// Every object key under prefix, paged to exhaustion. CHECKSUM keys are dropped.
-std::vector<std::string> list_keys(std::string_view prefix);
+/// A non-empty after starts the listing past that key, and a non-empty through
+/// stops it at the first page reaching past that key. Keys past through on that
+/// page are kept.
+std::vector<std::string> list_keys(std::string_view prefix, std::string_view after = {},
+                                   std::string_view through = {});
 
 /// Every immediate child name under prefix, paged to exhaustion. Empty names are
 /// dropped, since the bucket holds empty directories.

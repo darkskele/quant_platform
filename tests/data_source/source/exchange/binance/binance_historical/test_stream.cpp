@@ -135,6 +135,25 @@ TEST(BinanceStream, PlanReadsMonthlyStamps) {
     EXPECT_EQ(stream.planned_files(), 1u);
 }
 
+// The listing starts just before the first day's file and stops at the last day's.
+TEST(BinanceStream, ListingSpanBracketsTheDailyFiles) {
+    FakeFetchPool pool;
+    auto          stream        = make_kline_stream(pool);
+    const auto [after, through] = stream->listing_span(kJan, kFeb - 1);
+    EXPECT_EQ(after, "data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01-01");
+    EXPECT_EQ(through, "data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01-31.zip");
+    EXPECT_LT(after, "data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01-01.zip");
+}
+
+TEST(BinanceStream, ListingSpanUsesMonthStampsOnMonthly) {
+    FakeFetchPool pool;
+    FundingStream stream(pool, BinanceMarket::UsdM, Cadence::Monthly, "BTCUSDT", "", kInstrument);
+    const auto [after, through] = stream.listing_span(kJan, kFeb);
+    EXPECT_EQ(after, "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-01");
+    EXPECT_EQ(through,
+              "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2024-02.zip");
+}
+
 // Scheduling is driven by next(), so nothing is asked for until it is called.
 TEST(BinanceStream, NextSchedulesAFetch) {
     FakeFetchPool pool;

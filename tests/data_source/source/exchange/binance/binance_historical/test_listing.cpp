@@ -89,6 +89,20 @@ TEST(BinanceListingLive, KeysAreZipsWithNoChecksums) {
     }
 }
 
+// Bounded, years of daily files list in one page and start at the first day asked for.
+TEST(BinanceListingLive, BoundedListingStartsAfterAndStopsPastThrough) {
+    constexpr std::string_view prefix = "data/futures/um/daily/klines/BTCUSDT/1d/";
+    const auto                 keys =
+        list_keys(prefix, "data/futures/um/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03-01",
+                  "data/futures/um/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03-03.zip");
+    ASSERT_FALSE(keys.empty());
+    EXPECT_EQ(keys.front(), "data/futures/um/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03-01.zip");
+    EXPECT_TRUE(
+        contains(keys, "data/futures/um/daily/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03-03.zip"));
+    EXPECT_LE(keys.size(), 1000u);
+    EXPECT_LT(keys.size(), list_keys(prefix).size());
+}
+
 // Funding is monthly only and every file carries the kind in its name.
 TEST(BinanceListingLive, FundingRateKeys) {
     const auto keys = list_keys("data/futures/um/monthly/fundingRate/BTCUSDT/");

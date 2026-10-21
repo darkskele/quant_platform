@@ -1,8 +1,12 @@
 #pragma once
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
+#include <exception>
+#include <functional>
 #include <memory>
 #include <string>
+#include <thread>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -25,6 +29,9 @@
 #include "types.hpp"
 
 namespace qp::data_source::source::exchange::binance {
+
+/// Bucket listings a plan runs at once.
+inline constexpr std::size_t kListingThreads = 16;
 
 /// One dataset to pull for every symbol of a market. Interval is ignored by the
 /// datasets that do not carry one.
@@ -88,9 +95,17 @@ class BinanceHistoricalSource {
 
     const Pool& pool() const noexcept { return pool_; }
 
-    /// Discovers each stream's files off the bucket.
+    /// Discovers each stream's files off the bucket, listing only the span.
     void plan() {
-        plan_with([](std::string_view prefix) { return list_keys(prefix); });
+        std::vector<std::function<void()>> jobs;
+        list_jobs(klines_, jobs);
+        list_jobs(mark_, jobs);
+        list_jobs(premium_, jobs);
+        list_jobs(funding_, jobs);
+        list_jobs(metrics_, jobs);
+        list_jobs(book_depth_, jobs);
+        list_jobs(agg_trades_, jobs);
+        run_parallel(jobs);
     }
 
     /// Same, against a lister that answers with the keys under a prefix.
@@ -250,6 +265,35 @@ class BinanceHistoricalSource {
                                                           instrument, config_.prefetch_depth),
                     .market = instrument.market,
                     .slot   = {}});
+    }
+
+    template <parsers::Parser P>
+    void list_jobs(Streams<P>& streams, std::vector<std::function<void()>>& jobs) {
+        for (auto& held : streams)
+            jobs.emplace_back(
+                [this, stream = held.stream.get()] { stream->plan(config_.from, config_.to); });
+    }
+
+    /// Each listing waits on the bucket, so they run kListingThreads at a time.
+    /// The first failure is rethrown once every job has finished.
+    static void run_parallel(const std::vector<std::function<void()>>& jobs) {
+        std::atomic<std::size_t>        next{0};
+        std::vector<std::exception_ptr> errors(jobs.size());
+        {
+            std::vector<std::jthread> workers;
+            for (std::size_t w = 0; w < std::min(jobs.size(), kListingThreads); ++w)
+                workers.emplace_back([&] {
+                    for (std::size_t i; (i = next.fetch_add(1)) < jobs.size();) {
+                        try {
+                            jobs[i]();
+                        } catch (...) {
+                            errors[i] = std::current_exception();
+                        }
+                    }
+                });
+        }
+        for (const auto& e : errors)
+            if (e) std::rethrow_exception(e);
     }
 
     template <parsers::Parser P, class Lister>

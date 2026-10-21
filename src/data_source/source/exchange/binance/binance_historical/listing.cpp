@@ -87,9 +87,10 @@ std::string_view last_segment(std::string_view path) {
 
 }  // namespace detail
 
-std::vector<std::string> list_keys(std::string_view prefix) {
+std::vector<std::string> list_keys(std::string_view prefix, std::string_view after,
+                                   std::string_view through) {
     std::vector<std::string> out;
-    std::string              marker;
+    std::string              marker(after);
     for (;;) {
         auto page = list_page(prefix, {}, marker);
         if (page.keys.empty()) return out;
@@ -98,7 +99,8 @@ std::vector<std::string> list_keys(std::string_view prefix) {
         std::string last = page.keys.back();
         for (auto& key : page.keys)
             if (!key.ends_with(".CHECKSUM")) out.push_back(std::move(key));
-        if (!page.truncated) return out;
+        // Keys come back in order, so nothing on a later page is inside through.
+        if (!page.truncated || (!through.empty() && last > through)) return out;
         marker = std::move(last);
     }
 }
