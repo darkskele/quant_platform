@@ -25,7 +25,7 @@
     <dt>Author</dt><dd>Swag Master Extreme</dd>
     <dt>Research</dt><dd>October 2026</dd>
     <dt>Lane</dt><dd>research/signal/mean_reversion</dd>
-    <dt>Status</dt><dd>Plan. No return of the signal computed in this lane yet.</dd>
+    <dt>Status</dt><dd>Plan. The data is described. No return of the signal computed yet.</dd>
   </dl>
 </header>
 
@@ -178,7 +178,7 @@
 <section id="hypotheses">
   <span class="num">04</span>
   <h2>Hypotheses</h2>
-  <p>Each hypothesis names what pays, why, and who is on the other side, before any test. One will become the primary test in the spec, chosen from what the data description and the cost ceiling show, before any return of the signal is computed. The rest are exploratory from the start.</p>
+  <p>Each hypothesis names what pays, why, and who is on the other side, before any test. Every test in this lane is exploratory. The data description and the cost ceiling set where each one starts. The decisive test belongs to a strategy built from what parks here, on forward data.</p>
 
   <h3>H1. Calendar residual reversal</h3>
   <p>Coins that ran ahead of the market over a recent window lag it afterwards, and a market-neutral book fading them earns net of cost on coins above $10M a day. Trend only looked in whole weeks and saw it at one and two. The horizon is not fixed here. It is measured in days, from one day to four weeks.</p>
@@ -262,7 +262,7 @@
   <ul>
     <li><b>Taker buy volume.</b> Binance bars carry it, and the parser drops it. Flow features in H3 want it. Without it, taker imbalance comes from the metrics ratio or the trade tape.</li>
     <li><b>Hourly volume, high and low.</b> The hourly cache holds closes only. Event triggers need only closes, but flow features at the trigger want volume.</li>
-    <li><b>Last trade against mark price.</b> On a thin coin the last trade bounces between bid and ask, which looks like reversal and is not. Mark price closes, or a skip between formation and holding, remove it. The size of the bounce is measured before the spec.</li>
+    <li><b>Last trade against mark price.</b> On a thin coin the last trade bounces between bid and ask, which looks like reversal and is not. Mark price closes, or a skip between formation and holding, remove it. The size of the bounce is measured first.</li>
   </ul>
   <h3>Shapes each test eats</h3>
   <ul>
@@ -275,12 +275,12 @@
 <section id="knobs">
   <span class="num">07</span>
   <h2>The knobs</h2>
-  <p>Every value tried is a trial. The primary test fixes most of these in the spec, with the grid it deflates by. The rest are exploratory. Where a value has no reason to be preferred, it is averaged over, not chosen.</p>
+  <p>Every value tried is a trial, and counts against every result in the lane. Where a value has no reason to be preferred, it is averaged over, not chosen.</p>
   <div class="scroll">
   <table>
     <tr><th>knob</th><th>range</th><th>default</th><th>why it matters</th></tr>
     <tr><td>Residual model</td><td>Raw minus market. Minus \(\beta\) times market. Minus the first few principal components</td><td>Minus \(\beta\) times market</td><td>What counts as the coin's own move. Too little removed and the book is a market bet, too much and the signal is gone</td></tr>
-    <tr><td>Formation window \(L\)</td><td>1, 2, 3, 5, 7, 10, 14, 21, 28 days, or hours for events</td><td>The whole grid, quoted as a band</td><td>How far back the run-away is measured. Spaced wider as it grows, and reaching into trend's momentum zone to see where reversal crosses over</td></tr>
+    <tr><td>Formation window \(L\)</td><td>1, 2, 3, 5, 7, 10, 14, 21, 28 days, or hours for events</td><td>Averaged over 1 to 14 days in the H1 backtest, each window also run alone</td><td>How far back the run-away is measured. Spaced wider as it grows, and reaching into trend's momentum zone to see where reversal crosses over</td></tr>
     <tr><td>Skip</td><td>None or one day</td><td>One day</td><td>Removes bid-ask bounce and lead-lag that would pass as reversal</td></tr>
     <tr><td>Holding</td><td>1, 3, 7, 14 days</td><td>1 week first, then swept on the band that moved</td><td>How long the snap-back takes. Shorter holds trade more. Swept after formation, never at the same time</td></tr>
     <tr><td>Rebalance day</td><td>All seven</td><td>Seven slices</td><td>Arbitrary, so averaged over from the start</td></tr>
@@ -288,9 +288,10 @@
     <tr><td>Sizing</td><td>Inverse volatility, dollar neutral, \(\beta\) neutral</td><td>Inverse volatility, dollar neutral</td><td>Keeps one wild coin from running the book</td></tr>
     <tr><td>Universe floor</td><td>$10M, $1M as a check</td><td>$10M</td><td>Prior art puts reversal in illiquid coins, where cost is highest</td></tr>
     <tr><td>Book size</td><td>$100k, $1M</td><td>$100k</td><td>Sets impact. Reversal trades more, so capacity will be smaller than trend's</td></tr>
+    <tr><td>Event entry</td><td>\(z\) over a fixed window. The largest \(|z|\) over windows of 1 to 14 days. The Ornstein-Uhlenbeck distance from the coin's own level</td><td>Event book</td><td>A cut on how far a coin ran, however long it took, removes the lookback choice. The largest of several \(z\) runs larger than one, so its cut is set from how often it fires</td></tr>
     <tr><td>Event threshold</td><td>2 to 4 residual standard deviations</td><td>Event book</td><td>How extreme a move has to be to fade</td></tr>
-    <tr><td>Event exits</td><td>Revert a fraction, time stop, stop loss</td><td>Event book</td><td>Where most of an event book's result is decided</td></tr>
-    <tr><td>Condition</td><td>Volatility, dispersion, co-movement, open interest change</td><td>Named in the spec, or chosen in fold</td><td>H3 and H4. Cut points from earlier periods only</td></tr>
+    <tr><td>Event exits</td><td>Revert a fraction of the gap. Ornstein-Uhlenbeck distance back near zero. A fixed time stop, or one from the coin's half-life. Stop loss</td><td>Event book</td><td>Where most of an event book's result is decided. A hold with no fixed length still needs a time stop, since a move that was news never comes back. Exiting on reversion closes winners early, so books are judged on net return, never on win rate</td></tr>
+    <tr><td>Condition</td><td>Volatility, dispersion, co-movement, open interest change</td><td>Named before its results are seen, or chosen in fold</td><td>H3 and H4. Cut points from earlier periods only</td></tr>
   </table>
   </div>
 </section>
@@ -304,7 +305,7 @@
     <li><b>Weekly book.</b> About 340 weeks, each one bet. The same as trend, and the same hard limit. A true 0.8 needs about 504 weeks to pass four times in five.</li>
     <li><b>Faster books.</b> A daily book with a one-day hold earns more independent bets a year, so a real effect passes in fewer years if it survives its larger cost. Rows on the same day are still one bet, so errors are clustered by day.</li>
     <li><b>Event books.</b> Counted in independent events, not triggers. Triggers cluster in volatile weeks, so ten coins tripping on one crash day are close to one bet.</li>
-    <li>The gate is calibrated on weekly books. It is recalibrated on simulated daily and event books with a known edge before scoring any of them.</li>
+    <li>The gate was calibrated on weekly books, then recalibrated on simulated daily and event books with a known edge. Its checks hold unchanged, and scoring by day matches scoring by week.</li>
   </ul>
   <h3>Baselines</h3>
   <ul>
@@ -363,12 +364,12 @@
     <tr><td class="mono">0</td><td>Research package and trial ledger, so every book is recorded from the first run</td><td>no</td></tr>
     <tr><td class="mono">1</td><td>Describe the data. Turnover and cost ceiling of a reversal book from its signs alone. Bid-ask bounce on last trade against mark price. How often triggers fire and how they cluster. Residual tails and their skew. Open interest coverage</td><td>no</td></tr>
     <tr><td class="mono">2</td><td>Recalibrate the gate on simulated daily and event books with a known edge</td><td>no</td></tr>
-    <tr><td class="mono">3</td><td>The calendar book H1 through the gate</td><td>named in advance</td></tr>
+    <tr><td class="mono">3</td><td>The calendar book H1 through the gate</td><td>exploratory</td></tr>
     <tr><td class="mono">4</td><td>Residual model, legs, conditions H3 and H4, chosen in fold</td><td>exploratory</td></tr>
     <tr><td class="mono">5</td><td>Event book H2, against the calendar book</td><td>exploratory</td></tr>
     <tr><td class="mono">6</td><td>Meta-labelling, then a learned residual</td><td>exploratory</td></tr>
     <tr><td class="mono">7</td><td>Deep learning on residual paths</td><td>exploratory</td></tr>
-    <tr><td class="mono">8</td><td>Registered test on US stocks, a market this lane never loaded</td><td>registered</td></tr>
+    <tr><td class="mono">8</td><td>US stocks, a market this lane never loaded, to see whether the idea travels</td><td>fresh data</td></tr>
     <tr><td class="mono">9</td><td>Write-up and close</td><td></td></tr>
   </table>
 </section>
@@ -380,8 +381,8 @@
   <ul>
     <li><b>Kill a book.</b> Its net Sharpe at or below zero, or the gate failing on anything other than sample size. A failed H1 stops the calendar book, not the lane. The event book and the conditions have their own mechanism and still run.</li>
     <li><b>Close the lane.</b> When the data cannot say more, or a cheap check rules out a whole branch first, such as the step 1 cost ceiling asking for a gross Sharpe no fast book could reach.</li>
-    <li><b>Park.</b> Every check passes and probability real sits between 0.5 and 0.95, or a condition's sleeve is promising and under-powered. The expected outcome for a real, modest edge. With its mechanism it goes forward to strategy research and small-size trading, and the forward record decides its size.</li>
-    <li><b>Pass.</b> Only on a registered test, on data never searched. Everything on 2020 to 2026 perps is spent, by trend and by this lane's own exploration. US stocks test the idea, not the crypto signal. A fail there says the crypto result was probably fitted, a pass says the idea travels. The crypto signal itself earns its size from forward trading.</li>
+    <li><b>Park.</b> Every check passes and probability real sits between 0.5 and 0.95, or a condition's sleeve is promising and under-powered, even one that trades only a few days a year. The expected outcome for a real, modest edge. With its mechanism it goes forward to strategy research and small-size trading, and the forward record decides its size.</li>
+    <li><b>Pass.</b> Not given in this lane. Every span of 2020 to 2026 perps is spent, by trend and by this lane's own exploration, so a signal parks at best. A strategy built from it, with its regime activation and risk, earns a pass on forward data. US stocks test whether the idea travels. A fail there says the crypto result was probably fitted.</li>
   </ul>
 </section>
 

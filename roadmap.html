@@ -249,7 +249,7 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
   <div>
     <dl class="meta">
       <dt>Author</dt><dd>Swag Master Extreme</dd>
-      <dt>As of</dt><dd>17 October 2026</dd>
+      <dt>As of</dt><dd>26 October 2026</dd>
       <dt>Open lane</dt><dd>Mean reversion</dd>
       <dt>Colour</dt><dd>
         <span class="tag sig">signal</span><span class="tag reg">regime</span><span class="tag str">strategy</span><span class="tag eng">engineering</span><span class="tag dat">data</span>
@@ -265,14 +265,14 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
     <tr><th>area</th><th>what</th><th>state</th></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Time-series trend</td><td>Closed, parked. A market-timing premium near four weeks. The Sunday book makes 0.85 at probability 0.49, the seven-slice book 1.02 with a 0.39 probability of being real once every backtest is counted, exploratory. Failed on 66 ETFs. <a href="research/signal/trend/trend.html">Write-up</a></td></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Funding carry</td><td>Invalidated. Built before the method trend hardened, scored on gross funding. Redone from scratch</td></tr>
-    <tr><td><span class="tag sig">signal</span></td><td>Mean reversion</td><td>Next</td></tr>
+    <tr><td><span class="tag sig">signal</span></td><td>Mean reversion</td><td>Open. The data is described and the gate recalibrated on daily and event books. <a href="research/signal/mean_reversion/mean_reversion.html">Plan</a></td></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Path shape</td><td>Future. After mean reversion</td></tr>
     <tr><td><span class="tag str">cost</span></td><td>Cost modelling</td><td>A static ladder from depth snapshots. Worth a lane of its own</td></tr>
     <tr><td><span class="tag reg">regime</span></td><td>Regime detection</td><td>Not designed</td></tr>
     <tr><td><span class="tag reg">risk</span></td><td>Risk research</td><td>Not designed. A basic exposure cap and drawdown kill switch exist</td></tr>
-    <tr><td><span class="tag str">strategy</span></td><td>Strategy research</td><td>Waits on regime detection and a risk model. Two registered trend tests run forward on perps</td></tr>
+    <tr><td><span class="tag str">strategy</span></td><td>Strategy research</td><td>Waits on regime detection and a risk model. Holds the decisive test, a strategy on forward data. Two registered trend tests run forward on perps</td></tr>
     <tr><td><span class="tag eng">engineering</span></td><td>Engine</td><td>Backtest runs on the live code path. Basic risk gate, python bindings. A cost-aware matcher is built, but no backtest runs on it yet</td></tr>
-    <tr><td><span class="tag dat">data</span></td><td>Binance historical</td><td>Klines, mark, premium, funding, metrics, aggTrades and book depth, streamed from the public archive through the live source</td></tr>
+    <tr><td><span class="tag dat">data</span></td><td>Binance historical</td><td>Klines with taker buy volume, mark, premium, funding, metrics, aggTrades and book depth, streamed from the public archive through the live source. Listing is bounded to each span and runs in parallel</td></tr>
     <tr><td><span class="tag eng">engineering</span></td><td>Research tooling</td><td>The qp_research package, trial ledger, event book and polars data path are built and tested. The trend lane runs on it. Rebuilding the trend late check into the ledger is next</td></tr>
     <tr><td><span class="tag eng">engineering</span></td><td>Live</td><td>Not started</td></tr>
   </table></div>
@@ -289,7 +289,7 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
       <li>Banked from trend. Coins reverse against the market over 1 to 2 weeks, cross zero near 3 and follow it from 4 to 6.</li>
       <li>The question. Is the 1 to 2 week snap-back of a coin's return beyond the market a net-of-cost edge, and in which condition.</li>
       <li>Event-driven. A trigger on a move large against the coin's own volatility, checked at every hourly close, with exits on reversion, a time stop or a stop. The calendar book is its baseline. The gate holds its calibration on simulated event books.</li>
-      <li>Every trend trial counts against it. Name the primary test and its mechanism before the first run.</li>
+      <li>Exploratory throughout. Results park at best and go to strategy research, where the decisive test runs on forward data.</li>
       <li>Starts on the research package and the trial ledger, not on copies of the trend modules.</li>
       <li>Learning has room here. Meta-labelling on the event book first, deep learning on residual paths last, each beating the step before it net of cost.</li>
     </ul>

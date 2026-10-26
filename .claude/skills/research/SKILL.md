@@ -27,7 +27,7 @@ Reuse the package and the walk-forward splits, do not re-derive them. Pickle an 
 - `condition`. Market conditions, past-only cuts and the in-fold condition search.
 - `stats` and `gate`. Every Sharpe, drawdown, year table, IC and clustered error comes from `stats`. `gate.score` runs the statistical checks and stamps any it was not given as open.
 - `cv`, `plot`, `nb`. Splits, the house chart style, the notebook builder.
-- `lane` and `ledger`. Open a lane with `lane = Lane(folder)`, or `Lane(folder, every='W-SUN')` when its books sit on different calendars, and give every `Book` and `Sliced` `ledger=lane.ledger`. Every run is then a trial. Name the ones you will quote, tag the primary test `kind='primary'`, and sanity runs such as random signs `kind='check'`. Score with `gate.score(net, lane.ledger)`, never a typed trial count.
+- `lane` and `ledger`. Open a lane with `lane = Lane(folder)`, or `Lane(folder, every='W-SUN')` when its books sit on different calendars, and give every `Book` and `Sliced` `ledger=lane.ledger`. Every run is then a trial. Name the ones you will quote, and tag sanity runs such as random signs `kind='check'`. Score with `gate.score(net, lane.ledger)`, never a typed trial count.
 - Lane-specific signals live in the lane folder beside its notebooks, on top of the package.
 
 ## Environment
@@ -88,21 +88,18 @@ Signal research proves an edge inside a stated market condition. It does not bui
 
 ## Opening a lane
 
-A lane opens with a plan page, `<lane>.html` in its folder in the `pages` style, committed. The plan is broad and revised as the lane learns, its hypotheses, knobs, baselines and judging. Then `spec.md`, taken from the plan and committed before any return of the signal is computed. The spec is narrow and frozen, so its commit shows the test was fixed before any result. Keep them apart, since an edit to a plan that doubled as the spec would read as an amended test. Describing the data comes first and may shape the spec. Measuring the signal may not.
+A lane opens with a plan page, `<lane>.html` in its folder in the `pages` style, committed. The plan is broad and revised as the lane learns, its hypotheses, knobs, baselines and judging. Describing the data comes first. Every result in a signal lane is exploratory, so no test is named and no spec is written.
 
 - Hypothesis. What pays, in which condition, on which universe and cadence.
 - Mechanism. Why it should pay, and who is on the other side.
-- Named test. One book named in advance, exactly as it will be coded, and its setting grid, which is the trial family S1 deflates by.
 - Kill rule. The result that kills a book, the result that parks it, and when the lane closes.
 - Data and span, and every trial already spent on them by coupled lanes.
 
-Everything outside the named test is exploratory from the start. Amending the plan after a result makes a new named test, its trials counted on top.
-
 ## Registering a test
 
-A registered test is the only way past the search penalty. One trial, on data the lane never loaded or that does not exist yet.
+A registered test belongs to strategy research. One trial of a strategy, a signal with its regime activation and risk, on data none of its parts was chosen on. Every span of this venue's history has been searched, so that is forward data.
 
-- The spec names the hypothesis, every book exactly as coded at the registering commit, the data and that it was never loaded, the trial count per dataset, the pass, park and fail rules, and when it is reviewed.
+- The spec names the strategy, every part exactly as coded at the registering commit, the data and that it was never loaded, the pass, park and fail rules, and when it is reviewed.
 - Commit and push the spec, then run. A run before the commit cannot be shown to have followed it.
 - One look per scheduled review. Any other cut of the data is exploratory.
 
@@ -131,8 +128,17 @@ Volatility models feed cost, regime and risk alike. Build them once.
 
 Two phases, and the seam between them gates the roadmap.
 
+| | signal research | strategy research |
+|---|---|---|
+| question | is there an edge, in which condition, and why | does a runnable book of signals make money |
+| data | all of history, searched freely | forward data, paper or small size |
+| tests | exploratory only, every run in the ledger | registered, a spec committed before the run |
+| gate | filters, stability, neighbours, twice the cost, bootstrap | the verdict, conservative |
+| best result | park | pass, then full size |
+| output | a signal, its condition, its mechanism, how hard it was searched | a strategy to deploy |
+
 - Signal research asks is there a predictive edge, what is the mechanism, in which conditions, net of honest cost. A signal is a feature plus a directional hypothesis and an economic reason, not a feature alone. Feature engineering feeds it, the mechanism and the multiple-testing discipline are the core. A signal is not alpha by default, most of what this venue offers is alternative beta harvested conditionally.
-- Strat research turns a validated signal into a runnable book. Sizing, weighting, portfolio construction, turnover and cost, execution, the risk gate, regime activation, capacity. Model selection is a sub-task inside signal research when the route is ML, not the definition of strat research.
+- Strat research turns parked signals into a runnable book. Sizing, weighting, portfolio construction, turnover and cost, execution, the risk gate, regime activation, capacity. Model selection is a sub-task inside signal research when the route is ML, not the definition of strat research.
 - Hypothesis before features, never a feature zoo sifted by a model. A large feature set with no per-feature reason manufactures false positives through multiple testing. Simple has beaten complex on every shape and combiner tried here. The technical-indicator zoo is mostly monotone transforms of price you already carry, low prior. Higher moments, autocorrelation, and the cross-sectional positioning features, funding, open interest, dispersion, co-movement, liquidity, depth, carry the independent information and are where this venue's edge lives.
 - A feature earns its place on four counts, all in net PnL, never IC. IC does not translate to money here and is at most a triage screen to drop dead candidates. The counts apply to a feature tested as a structural signal, one hypothesis at a time. They are not a licence to start supervised training over a feature set, that stays deferred until the structural signals are exhausted and simple has beaten complex.
   1. Pays. Net Sharpe lift over the baseline, persistence or the plain sign, out of fold. Univariate misses conditional edges, so test in-condition too.

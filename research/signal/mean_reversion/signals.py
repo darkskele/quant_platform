@@ -13,8 +13,12 @@ import pandas as pd
 import polars as pl
 
 from qp_research import data, panel
+from qp_research.book import Sliced
 
 FLOOR = 1e7
+
+# Formation windows in days the blended reversal backtest averages over.
+BLEND = (1, 2, 3, 5, 7, 10, 14)
 
 # Trailing windows per bar size, for vol, liquidity and the bars skipped at a listing.
 WINDOWS = {'1d': {'vol': '60d', 'vol_min': 30, 'liquidity': '30d', 'liquidity_min': 20, 'warmup': 30, 'per_day': 1},
@@ -75,6 +79,26 @@ def reversal(d: Daily, L: int, skip=1, floor=FLOOR) -> pd.DataFrame:
     raw = -r.sub(r.mean(axis=1), axis=0) / d.vol
     longs, shorts = raw.clip(lower=0), raw.clip(upper=0)
     return (0.5 * longs.div(longs.sum(axis=1), axis=0) - 0.5 * shorts.div(shorts.sum(axis=1), axis=0)).fillna(0.0)
+
+
+def blended(d: Daily, windows=BLEND, skip=1) -> pd.DataFrame:
+    """The reversal weights averaged over formation windows, so no one window is picked."""
+    return sum(reversal(d, L, skip) for L in windows) / len(windows)
+
+
+def backtest(w: pd.DataFrame, cost, start='2020-01-01', end='2026-09-01', ledger=None, name=None, kind='exploratory',
+             params=None) -> pd.DataFrame:
+    """Gross, funding, cost, turnover and net per day of daily weights each held 7 days.
+
+    Seven slices of equal capital each rebalance on one day of the week to that
+    day's weights. Funding is paid on every held bar and cost charged on every
+    change of weight.
+    """
+    coins = data.universe.perps()
+    b = panel.bars(data.daily_bars(coins, start, end), data.funding(coins, start, end))
+    # A row of weights earns its own period, so each slice holds the weights set at the close before it.
+    held = lambda p: w.reindex(p.returns.index).shift(1).fillna(0.0)
+    return Sliced(b, cost, report='D', ledger=ledger).run(held, name=name, kind=kind, params=params)
 
 
 def sliced(w: pd.DataFrame, H: int) -> pd.DataFrame:

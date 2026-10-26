@@ -24,26 +24,17 @@ A check the data at hand cannot settle is named as open in the stamp, for exampl
 
 The stamp measures evidence. It is not a verdict on whether to trade. Six and a half years of weekly data passes a true 0.8 Sharpe only about two times in three on a single clean test, so a real, modest edge is expected to park.
 
-- `gate pass`. Proven on data it was not chosen on. Eligible for full size.
-- `gate park`. Promising, not proven. With a mechanism stated before the test, it goes to strategy research and trades at small size, paper or live, which collects the forward data a pass needs. It scales as the forward record agrees with the backtest and is cut when it diverges.
+- `gate pass`. Proven on data it was not chosen on. Only a strategy on forward data can earn it.
+- `gate park`. Promising, not proven. With a mechanism, it goes to strategy research, which combines it with its regime activation and risk and trades the result at small size, paper or live. It scales as the forward record agrees with the backtest and is cut when it diverges.
 - `gate fail`. A specific check failed. Not traded until the cause is fixed and the whole gate rerun.
 
-## Primary and exploratory
+## Signal research is exploratory
 
-The stamp measures evidence. It is not a verdict on whether to trade. Six and a half years of weekly data passes a true 0.8 Sharpe only about two times in three on a single clean test, so a real, modest edge is expected to park.
-
-- `gate pass`. Proven on data it was not chosen on. Eligible for full size.
-- `gate park`. Promising, not proven. With a mechanism stated before the test, it goes to strategy research and trades at small size, paper or live, which collects the forward data a pass needs. It scales as the forward record agrees with the backtest and is cut when it diverges.
-- `gate fail`. A specific check failed. Not traded until the cause is fixed and the whole gate rerun.
-
-## Named and exploratory
-
-- Each hypothesis names one test in advance, before any run. Its setting grid is the trial family S1 deflates by.
-- Everything else is exploratory. It is deflated by every trial run in the lane, old grids included. Trials do not reset when the data widens.
-- An exploratory result can at best park. It passes only on data it was not chosen on, a forward run or a span registered before it was looked at.
-- A registered test is committed before it is run. The spec names the hypothesis, the books as coded, the data, the trials, the pass, park and fail rules, and the reviews.
+- Signal research is a search, so no signal test is named in advance. Every signal result is exploratory and can at best park.
+- An exploratory result is deflated by every trial run in the lane, old grids included. Trials do not reset when the data widens.
+- The decisive test belongs to the strategy, judged on data none of its parts was chosen on. Every span of this venue's history has been searched, so that is forward data.
 - A setting with no reason to prefer one value, a rebalance day or a start phase, is staggered or averaged over, never chosen.
-- A mechanism stated before the test is what earns a test its place as the named one. It is the prior, and it is why a pre-registered test pays a smaller penalty than a search.
+- A mechanism stated before the test is the prior. It decides which parked signals go forward.
 
 ## Conditional signals
 
