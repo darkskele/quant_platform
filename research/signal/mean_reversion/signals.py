@@ -42,16 +42,18 @@ class Daily:
     vol: pd.DataFrame            # spread of log returns over the prior 60 days
     liquidity: pd.DataFrame      # median dollar volume over the prior 30 days
     held: pd.DataFrame           # log return a held position books, halt gaps included
+    market: pd.Series            # the market's log return each day
 
 
 def daily(start='2020-01-01', end='2026-09-01', floor=FLOOR) -> Daily:
     """The daily panels of every listed crypto perp, from cached klines."""
     cols = ['residual', 'residual_vol', 'vol', 'liquidity', 'held']
-    lf = bars('1d', start, end, floor).select('symbol', 'open_time', *cols).collect()
+    lf = bars('1d', start, end, floor).select('symbol', 'open_time', 'market', *cols).collect()
     wide = {c: lf.pivot(on='symbol', index='open_time', values=c).sort('open_time').to_pandas().set_index('open_time')
             for c in cols}
     coins = wide['residual'].columns
-    return Daily(**{c: wide[c].reindex(columns=coins) for c in cols})
+    market = lf.group_by('open_time').agg(pl.col('market').first()).sort('open_time').to_pandas().set_index('open_time')
+    return Daily(**{c: wide[c].reindex(columns=coins) for c in cols}, market=market['market'])
 
 
 def eligible(d: Daily, floor=FLOOR) -> pd.DataFrame:
@@ -86,19 +88,22 @@ def blended(d: Daily, windows=BLEND, skip=1) -> pd.DataFrame:
     return sum(reversal(d, L, skip) for L in windows) / len(windows)
 
 
-def backtest(w: pd.DataFrame, cost, start='2020-01-01', end='2026-09-01', ledger=None, name=None, kind='exploratory',
-             params=None) -> pd.DataFrame:
-    """Gross, funding, cost, turnover and net per day of daily weights each held 7 days.
-
-    Seven slices of equal capital each rebalance on one day of the week to that
-    day's weights. Funding is paid on every held bar and cost charged on every
-    change of weight.
-    """
+def slices(cost, start='2020-01-01', end='2026-09-01', ledger=None) -> Sliced:
+    """Seven slices of equal capital over daily bars and funding, one rebalancing on each day of the week."""
     coins = data.universe.perps()
     b = panel.bars(data.daily_bars(coins, start, end), data.funding(coins, start, end))
+    return Sliced(b, cost, report='D', ledger=ledger)
+
+
+def backtest(w: pd.DataFrame, s: Sliced, cost_mult=1.0, name=None, kind='exploratory', params=None) -> pd.DataFrame:
+    """Gross, funding, cost, turnover and net per day of daily weights each held 7 days.
+
+    Each slice rebalances to the weights of its own day. Funding is paid on
+    every held bar and cost charged on every change of weight.
+    """
     # A row of weights earns its own period, so each slice holds the weights set at the close before it.
     held = lambda p: w.reindex(p.returns.index).shift(1).fillna(0.0)
-    return Sliced(b, cost, report='D', ledger=ledger).run(held, name=name, kind=kind, params=params)
+    return s.run(held, cost_mult, name=name, kind=kind, params=params)
 
 
 def sliced(w: pd.DataFrame, H: int) -> pd.DataFrame:

@@ -265,7 +265,7 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
     <tr><th>area</th><th>what</th><th>state</th></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Time-series trend</td><td>Closed, parked. A market-timing premium near four weeks. The Sunday book makes 0.85 at probability 0.49, the seven-slice book 1.02 with a 0.39 probability of being real once every backtest is counted, exploratory. Failed on 66 ETFs. <a href="research/signal/trend/trend.html">Write-up</a></td></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Funding carry</td><td>Invalidated. Built before the method trend hardened, scored on gross funding. Redone from scratch</td></tr>
-    <tr><td><span class="tag sig">signal</span></td><td>Mean reversion</td><td>Open. The data is described and the gate recalibrated on daily and event books. <a href="research/signal/mean_reversion/mean_reversion.html">Plan</a></td></tr>
+    <tr><td><span class="tag sig">signal</span></td><td>Mean reversion</td><td>Open. The data is described and the gate recalibrated on daily and event books. H1, the balanced calendar backtest, fails. Coins that fell behind keep falling behind, spikes give a little back <a href="research/signal/mean_reversion/mean_reversion.html">Plan</a></td></tr>
     <tr><td><span class="tag sig">signal</span></td><td>Path shape</td><td>Future. After mean reversion</td></tr>
     <tr><td><span class="tag str">cost</span></td><td>Cost modelling</td><td>A static ladder from depth snapshots. Worth a lane of its own</td></tr>
     <tr><td><span class="tag reg">regime</span></td><td>Regime detection</td><td>Not designed</td></tr>
@@ -286,7 +286,7 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule);
     <h3>Mean reversion</h3>
     <p>The coupled lane to trend. Same universe, same cadence, same panel and costs.</p>
     <ul>
-      <li>Banked from trend. Coins reverse against the market over 1 to 2 weeks, cross zero near 3 and follow it from 4 to 6.</li>
+      <li>Banked from trend. Coins reverse against the market over 1 to 2 weeks, cross zero near 3 and follow it from 4 to 6. Rebuilt balanced, the 1 to 2 week reversal was a long lean on a rising basket.</li>
       <li>The question. Is the 1 to 2 week snap-back of a coin's return beyond the market a net-of-cost edge, and in which condition.</li>
       <li>Event-driven. A trigger on a move large against the coin's own volatility, checked at every hourly close, with exits on reversion, a time stop or a stop. The calendar book is its baseline. The gate holds its calibration on simulated event books.</li>
       <li>Exploratory throughout. Results park at best and go to strategy research, where the decisive test runs on forward data.</li>

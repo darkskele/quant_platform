@@ -25,13 +25,14 @@
     <dt>Author</dt><dd>Swag Master Extreme</dd>
     <dt>Research</dt><dd>October 2026</dd>
     <dt>Lane</dt><dd>research/signal/mean_reversion</dd>
-    <dt>Status</dt><dd>Plan. The data is described. No return of the signal computed yet.</dd>
+    <dt>Status</dt><dd>Plan. The data is described. H1, the balanced calendar backtest, fails.</dd>
   </dl>
 </header>
 
 <section class="overview" id="overview">
   <span class="num">Overview</span>
   <p>Trend found one strong pattern it could not use. A coin that beat the market over the last one or two weeks tends to lag it the next week. This lane asks whether that snap-back makes money after honest costs, in which market condition, and on which clock.</p>
+  <div class="corrected">Step 3 found the money behind that pattern was a long lean on a rising basket. Market neutral, coins that fell behind the market keep falling behind, and coins that spiked give a little back at 5 to 10 days. The two cancel in a balanced book. The lane turns to the short side, selling spikes, and to the event book.</div>
   <p>The prior is mixed. Reversal is one of the oldest effects in finance and is usually read as a fee for providing liquidity. But it trades a lot, it is short the coins that just spiked, and in crypto the published evidence puts it in small, illiquid coins. Trend's own numbers show it fading in the later years.</p>
   <p>The plan runs from a plain calendar book, through an event book that fades large moves as they happen, to a model deciding which fades to take, and only then to deep learning on the residual paths. Each step has to beat the one before it, net of cost, out of fold.</p>
 </section>
@@ -126,6 +127,7 @@
     <li><b>It is fading.</b> At one week the momentum book lost 0.68 in the earlier weeks and 0.07 in the later ones. Most of the reversal sat in the early years.</li>
     <li><b>Short the spikes.</b> Weeks beyond +4 standard deviations happened twice as often as weeks beyond −4. The reversal book is short exactly the coins that just spiked, which is squeeze risk. The funding those shorts receive is a partial offset.</li>
   </ul>
+  <div class="corrected">Rebuilt in step 3, trend's coin-picking book at 1 and 2 weeks was not balanced. Its signs, sized by inverse volatility, left it 7% and 3% long a basket that rose 53% a year, since most coins sit a little below the market while a few spike far above it. With the basket taken out, reversal from 2021 makes 0.03 to 0.06 gross, and half long and half short it loses 0.13 to 0.19. The evidence in money for a 1 to 2 week reversal does not hold. The correlation result is untouched.</div>
   <h3>Other things trend learned that apply here</h3>
   <ul>
     <li>Hundreds of coins are two or three independent bets. One common factor explains 60 to 68% of movement. Removing it is the point of the residual, but it also means the residual is small.</li>
@@ -364,13 +366,14 @@
     <tr><td class="mono">0</td><td>Research package and trial ledger, so every book is recorded from the first run</td><td>no</td></tr>
     <tr><td class="mono">1</td><td>Describe the data. Turnover and cost ceiling of a reversal book from its signs alone. Bid-ask bounce on last trade against mark price. How often triggers fire and how they cluster. Residual tails and their skew. Open interest coverage</td><td>no</td></tr>
     <tr><td class="mono">2</td><td>Recalibrate the gate on simulated daily and event books with a known edge</td><td>no</td></tr>
-    <tr><td class="mono">3</td><td>The calendar book H1 through the gate</td><td>exploratory</td></tr>
-    <tr><td class="mono">4</td><td>Residual model, legs, conditions H3 and H4, chosen in fold</td><td>exploratory</td></tr>
-    <tr><td class="mono">5</td><td>Event book H2, against the calendar book</td><td>exploratory</td></tr>
-    <tr><td class="mono">6</td><td>Meta-labelling, then a learned residual</td><td>exploratory</td></tr>
-    <tr><td class="mono">7</td><td>Deep learning on residual paths</td><td>exploratory</td></tr>
-    <tr><td class="mono">8</td><td>US stocks, a market this lane never loaded, to see whether the idea travels</td><td>fresh data</td></tr>
-    <tr><td class="mono">9</td><td>Write-up and close</td><td></td></tr>
+    <tr><td class="mono">3</td><td>The calendar book H1 through the gate. Done, it fails. The two sides cancel</td><td>exploratory</td></tr>
+    <tr><td class="mono">4</td><td>The short side alone, selling coins that ran ahead against the basket, with its squeezes</td><td>exploratory</td></tr>
+    <tr><td class="mono">5</td><td>Residual model, conditions H3 and H4, chosen in fold</td><td>exploratory</td></tr>
+    <tr><td class="mono">6</td><td>Event book H2, fading spikes, against the calendar book</td><td>exploratory</td></tr>
+    <tr><td class="mono">7</td><td>Meta-labelling, then a learned residual</td><td>exploratory</td></tr>
+    <tr><td class="mono">8</td><td>Deep learning on residual paths</td><td>exploratory</td></tr>
+    <tr><td class="mono">9</td><td>US stocks, a market this lane never loaded, to see whether the idea travels</td><td>fresh data</td></tr>
+    <tr><td class="mono">10</td><td>Write-up and close</td><td></td></tr>
   </table>
 </section>
 
